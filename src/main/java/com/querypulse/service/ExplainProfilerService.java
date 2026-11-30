@@ -25,7 +25,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Executes EXPLAIN FORMAT=JSON and times real query execution to detect MySQL bottlenecks.
+ * Executes EXPLAIN FORMAT=JSON, times real query execution, detects bottlenecks,
+ * and invokes IndexAdvisorService for AST-based index recommendations.
  */
 @Service
 public class ExplainProfilerService {
@@ -35,21 +36,28 @@ public class ExplainProfilerService {
 
     private final DataSource dataSource;
     private final QueryGuardService guardService;
+    private final IndexAdvisorService indexAdvisorService;
     private final AnalyzerProperties properties;
     private final ObjectMapper objectMapper;
 
     public ExplainProfilerService(
             DataSource dataSource,
             QueryGuardService guardService,
+            IndexAdvisorService indexAdvisorService,
             AnalyzerProperties properties,
             ObjectMapper objectMapper) {
         this.dataSource = dataSource;
         this.guardService = guardService;
+        this.indexAdvisorService = indexAdvisorService;
         this.properties = properties;
         this.objectMapper = objectMapper;
     }
 
     public AnalyzeResponse profile(String rawSql, boolean includePreview) {
+        return profile(rawSql, includePreview, true);
+    }
+
+    public AnalyzeResponse profile(String rawSql, boolean includePreview, boolean includeAdvice) {
         String normalizedSql = guardService.validateAndNormalize(rawSql);
 
         String rawExplainJson;
@@ -67,10 +75,8 @@ public class ExplainProfilerService {
                 stmt.setQueryTimeout(properties.queryTimeoutSeconds());
                 stmt.execute("SET SESSION max_execution_time = " + timeoutMs);
 
-                // 1. Run EXPLAIN FORMAT=JSON
                 rawExplainJson = runExplainJson(stmt, normalizedSql);
 
-                // 2. Measure actual query execution time
                 stmt.setFetchSize(1000);
                 long startNs = System.nanoTime();
                 try (ResultSet rs = stmt.executeQuery(normalizedSql)) {
@@ -107,7 +113,7 @@ public class ExplainProfilerService {
             throw new IllegalArgumentException("Query execution error: " + ex.getMessage());
         }
 
-        return buildAnalyzeResponse(normalizedSql, executionTimeMs, rowsReturned, columns, previewRows, rawExplainJson);
+        return buildAnalyzeResponse(normalizedSql, executionTimeMs, rowsReturned, columns, previewRows, rawExplainJson, includeAdvice);
     }
 
     private String runExplainJson(Statement stmt, String sql) throws SQLException {
@@ -125,7 +131,8 @@ public class ExplainProfilerService {
             long rowsReturned,
             List<String> columns,
             List<Map<String, Object>> previewRows,
-            String rawExplainJson) {
+            String rawExplainJson,
+            boolean includeAdvice) {
 
         List<ExplainPlanNode> planNodes = new ArrayList<>();
         double estimatedTotalCost = 0.0;
@@ -144,6 +151,10 @@ public class ExplainProfilerService {
         int healthScore = computeHealthScore(planNodes, bottlenecks, executionTimeMs);
         String summary = buildSummary(planNodes, bottlenecks, executionTimeMs, totalRowsExamined);
 
+        IndexAdvisorService.AdvisorResult advisorResult = includeAdvice
+                ? indexAdvisorService.advise(normalizedSql, planNodes)
+                : new IndexAdvisorService.AdvisorResult(List.of(), List.of());
+
         return new AnalyzeResponse(
                 normalizedSql,
                 executionTimeMs,
@@ -157,6 +168,8 @@ public class ExplainProfilerService {
                 summary,
                 planNodes,
                 bottlenecks,
+                advisorResult.recommendations(),
+                advisorResult.notes(),
                 rawExplainJson
         );
     }
@@ -165,7 +178,6 @@ public class ExplainProfilerService {
         if (node == null || node.isMissingNode() || node.isNull()) {
             return;
         }
-
         if (node.isArray()) {
             for (JsonNode element : node) {
                 extractNodes(element, inheritFilesort, inheritTemp, out);

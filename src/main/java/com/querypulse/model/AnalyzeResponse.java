@@ -16,5 +16,7 @@ public record AnalyzeResponse(
         String summary,
         List<ExplainPlanNode> planNodes,
         List<BottleneckFinding> bottlenecks,
+        List<IndexRecommendation> recommendations,
+        List<String> advisorNotes,
         String rawExplainJson) {
 }
