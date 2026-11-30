@@ -25,9 +25,11 @@ public class SandboxStatusService {
             """;
 
     private final JdbcTemplate jdbc;
+    private final SandboxSeederService seederService;
 
-    public SandboxStatusService(JdbcTemplate jdbc) {
+    public SandboxStatusService(JdbcTemplate jdbc, SandboxSeederService seederService) {
         this.jdbc = jdbc;
+        this.seederService = seederService;
     }
 
     public SandboxStatus getStatus() {
@@ -50,6 +52,6 @@ public class SandboxStatusService {
 
         long total = counts.values().stream().mapToLong(Long::longValue).sum();
         boolean seeded = counts.values().stream().allMatch(c -> c > 0);
-        return new SandboxStatus(seeded, total, counts, indexes);
+        return new SandboxStatus(seeded, total, counts, indexes, seederService.getProgress());
     }
 }
