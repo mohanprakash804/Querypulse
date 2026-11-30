@@ -1,3 +1,5 @@
+**Live Demo:** https://querypulse-production.up.railway.app
+
 # QueryPulse - Automated MySQL Query Profiler & Index Advisor
 
 QueryPulse is a production-grade developer tool for profiling MySQL `SELECT` queries, diagnosing execution plan bottlenecks (`EXPLAIN FORMAT=JSON`), generating Leftmost-Prefix `CREATE INDEX` recommendations via AST parsing (**JSqlParser**), and benchmarking before-and-after latency on a **3.11M-row unindexed sandbox dataset**.
