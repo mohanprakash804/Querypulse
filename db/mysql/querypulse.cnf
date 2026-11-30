@@ -1,0 +1,14 @@
+# Sandbox-only tuning. NOT for production use (durability is relaxed for fast seeding).
+[mysqld]
+character-set-server=utf8mb4
+collation-server=utf8mb4_0900_ai_ci
+default-time-zone=+00:00
+
+# Memory: keep modest so it runs on a laptop with Docker Desktop's default 2 GB.
+innodb_buffer_pool_size=512M
+
+# Fast bulk loading (Phase 2 seeder)
+innodb_flush_log_at_trx_commit=2
+innodb_redo_log_capacity=1G
+skip-log-bin
+max_allowed_packet=64M

@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: querypulse
+  datasource:
+    # Default points at the compose MySQL published on the host (port 3307).
+    url: ${DB_URL:jdbc:mysql://localhost:3307/querypulse_sandbox?rewriteBatchedStatements=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8}
+    username: ${DB_USERNAME:qp_user}
+    password: ${DB_PASSWORD:qp_password}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: 8080
+  shutdown: graceful
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+querypulse:
+  sandbox:
+    users: 100000
+    products: 10000
+    orders: 1000000
+    order-items: 2000000
+    batch-size: 10000
+  analyzer:
+    query-timeout-seconds: 30
+    max-query-length: 10000
+    rows-examined-warning-threshold: 10000
