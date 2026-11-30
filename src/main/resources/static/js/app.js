@@ -3,7 +3,7 @@ const PRESETS = {
 FROM orders o
 JOIN users u ON o.user_id = u.id
 WHERE o.status = 'DELIVERED'
-  AND o.created_at >= '2025-01-01'
+  AND o.created_at >= '2026-01-20'
 ORDER BY o.total_amount DESC
 LIMIT 20`,
     usersLookup: `SELECT id, email, first_name, last_name, city
@@ -119,10 +119,10 @@ async function refreshSandboxStatus() {
         badge.classList.remove("loading", "ready", "warn");
         if (status.seeded) {
             badge.classList.add("ready");
-            badge.textContent = `${Number(status.totalRows).toLocaleString()} rows â€¢ ${secondaryCount} secondary idx`;
+            badge.textContent = `${Number(status.totalRows).toLocaleString()} rows \u2022 ${secondaryCount} secondary idx`;
         } else {
             badge.classList.add("warn");
-            badge.textContent = `${Number(status.totalRows).toLocaleString()} rows â€¢ Click Seed 3.1M Rows`;
+            badge.textContent = `${Number(status.totalRows).toLocaleString()} rows \u2022 Click Seed 3.1M Rows`;
         }
 
         if (status.seedProgress && status.seedProgress.state === "RUNNING") {
@@ -176,7 +176,7 @@ function renderSeedProgress(p) {
         : p.state === "FAILED"
             ? "Seeding Failed"
             : `Seeding table: ${p.currentTable}`;
-    el("seedStats").textContent = `${p.percentComplete}% (${Number(p.insertedRows).toLocaleString()} / ${Number(p.targetRows).toLocaleString()} rows â€¢ ${Number(p.rowsPerSecond).toLocaleString()} rows/s)`;
+    el("seedStats").textContent = `${p.percentComplete}% (${Number(p.insertedRows).toLocaleString()} / ${Number(p.targetRows).toLocaleString()} rows \u2022 ${Number(p.rowsPerSecond).toLocaleString()} rows/s)`;
     el("seedProgressBar").style.width = `${p.percentComplete}%`;
     el("seedMessage").textContent = p.message || "";
 }
@@ -344,7 +344,7 @@ function renderAnalyzeResult(data) {
         notesEl.classList.add("hidden");
     }
 
-    renderPreviewTable(data.columns || [], data.previewRows || []);
+    renderPreviewTable(data.columns || [], data.previewRows || [], data.rowsReturned);
 
     try {
         const pretty = JSON.stringify(JSON.parse(data.rawExplainJson || "{}"), null, 2);
@@ -373,8 +373,8 @@ function renderBenchmarkResult(b) {
     el("benchBeforeMs").textContent = `${b.beforeTimeMs.toFixed(2)} ms`;
     el("benchAfterMs").textContent = `${b.afterTimeMs.toFixed(2)} ms`;
     el("benchReduction").textContent = `-${b.latencyReductionMs.toFixed(2)} ms (${b.latencyReductionPct}%)`;
-    el("benchRowsDiff").textContent = `${Number(b.beforeRowsExamined).toLocaleString()} â†’ ${Number(b.afterRowsExamined).toLocaleString()}`;
-    el("benchHealthDiff").textContent = `${b.beforeHealthScore} â†’ ${b.afterHealthScore}`;
+    el("benchRowsDiff").textContent = `${Number(b.beforeRowsExamined).toLocaleString()} \u2192 ${Number(b.afterRowsExamined).toLocaleString()}`;
+    el("benchHealthDiff").textContent = `${b.beforeHealthScore} \u2192 ${b.afterHealthScore}`;
 
     const applied = (b.appliedIndexes || []).join("  |  ");
     const cleanup = b.indexesKept
@@ -434,10 +434,10 @@ function renderCharts(b) {
     });
 }
 
-function renderPreviewTable(columns, rows) {
+function renderPreviewTable(columns, rows, totalReturned = 0) {
     const wrap = el("previewTableWrap");
     if (!rows.length) {
-        wrap.innerHTML = `<p class="muted">Query returned 0 rows.</p>`;
+        wrap.innerHTML = totalReturned > 0 ? `<p class="muted">${Number(totalReturned).toLocaleString()} row(s) returned. Click <strong>Analyze Query</strong> to preview first 50 rows.</p>` : `<p class="muted">Query returned 0 rows.</p>`;
         return;
     }
     const thead = `<thead><tr>${columns.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead>`;

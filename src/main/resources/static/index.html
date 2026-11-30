@@ -48,24 +48,24 @@
 
     <section class="card schema-strip">
         <div class="schema-title-row">
-            <h2>Sandbox Schema <span class="muted">(4 tables â€¢ unindexed baseline)</span></h2>
+            <h2>Sandbox Schema <span class="muted">(4 tables &bull; unindexed baseline)</span></h2>
             <span id="activeIndexesSummary" class="mono muted">Loading indexes...</span>
         </div>
         <div id="schemaGrid" class="schema-grid">
             <div class="schema-table">
-                <div class="schema-table-head"><strong>users</strong> <span id="cnt-users" class="mono badge-count">â€”</span></div>
+                <div class="schema-table-head"><strong>users</strong> <span id="cnt-users" class="mono badge-count">&mdash;</span></div>
                 <div class="schema-cols mono">id, email, first_name, last_name, country_code, city, status, created_at, last_login_at</div>
             </div>
             <div class="schema-table">
-                <div class="schema-table-head"><strong>products</strong> <span id="cnt-products" class="mono badge-count">â€”</span></div>
+                <div class="schema-table-head"><strong>products</strong> <span id="cnt-products" class="mono badge-count">&mdash;</span></div>
                 <div class="schema-cols mono">id, sku, name, category, brand, price, stock_quantity, is_active, created_at</div>
             </div>
             <div class="schema-table">
-                <div class="schema-table-head"><strong>orders</strong> <span id="cnt-orders" class="mono badge-count">â€”</span></div>
+                <div class="schema-table-head"><strong>orders</strong> <span id="cnt-orders" class="mono badge-count">&mdash;</span></div>
                 <div class="schema-cols mono">id, user_id, status, payment_method, total_amount, shipping_country, created_at</div>
             </div>
             <div class="schema-table">
-                <div class="schema-table-head"><strong>order_items</strong> <span id="cnt-order_items" class="mono badge-count">â€”</span></div>
+                <div class="schema-table-head"><strong>order_items</strong> <span id="cnt-order_items" class="mono badge-count">&mdash;</span></div>
                 <div class="schema-cols mono">id, order_id, product_id, quantity, unit_price</div>
             </div>
         </div>
@@ -118,23 +118,23 @@
         <div class="kpi-grid">
             <div class="card kpi-card">
                 <span class="kpi-label">Execution Time</span>
-                <strong id="kpiTime" class="kpi-value mono">â€”</strong>
-                <span id="kpiRowsReturned" class="kpi-sub muted">â€”</span>
+                <strong id="kpiTime" class="kpi-value mono">&mdash;</strong>
+                <span id="kpiRowsReturned" class="kpi-sub muted">&mdash;</span>
             </div>
             <div class="card kpi-card">
                 <span class="kpi-label">Rows Examined</span>
-                <strong id="kpiRowsExamined" class="kpi-value mono">â€”</strong>
+                <strong id="kpiRowsExamined" class="kpi-value mono">&mdash;</strong>
                 <span class="kpi-sub muted">Estimated optimizer scan</span>
             </div>
             <div class="card kpi-card">
                 <span class="kpi-label">Optimizer Cost</span>
-                <strong id="kpiCost" class="kpi-value mono">â€”</strong>
+                <strong id="kpiCost" class="kpi-value mono">&mdash;</strong>
                 <span class="kpi-sub muted">EXPLAIN query_cost</span>
             </div>
             <div class="card kpi-card">
                 <span class="kpi-label">Health Score</span>
-                <strong id="kpiHealth" class="kpi-value mono">â€”</strong>
-                <span id="kpiSummary" class="kpi-sub muted">â€”</span>
+                <strong id="kpiHealth" class="kpi-value mono">&mdash;</strong>
+                <span id="kpiSummary" class="kpi-sub muted">&mdash;</span>
             </div>
         </div>
 
@@ -177,39 +177,39 @@
                 <h3>Before vs. After Index Benchmark</h3>
                 <p id="benchmarkSummary" class="muted"></p>
             </div>
-            <div id="speedupBadge" class="speedup-pill">â€”</div>
+            <div id="speedupBadge" class="speedup-pill">&mdash;</div>
         </div>
 
         <div class="benchmark-kpis">
             <div class="bench-stat">
                 <span class="muted">Before Latency</span>
-                <strong id="benchBeforeMs" class="mono text-red">â€”</strong>
+                <strong id="benchBeforeMs" class="mono text-red">&mdash;</strong>
             </div>
             <div class="bench-stat">
                 <span class="muted">After Latency</span>
-                <strong id="benchAfterMs" class="mono text-green">â€”</strong>
+                <strong id="benchAfterMs" class="mono text-green">&mdash;</strong>
             </div>
             <div class="bench-stat">
                 <span class="muted">Reduction</span>
-                <strong id="benchReduction" class="mono text-green">â€”</strong>
+                <strong id="benchReduction" class="mono text-green">&mdash;</strong>
             </div>
             <div class="bench-stat">
                 <span class="muted">Rows Examined</span>
-                <strong id="benchRowsDiff" class="mono">â€”</strong>
+                <strong id="benchRowsDiff" class="mono">&mdash;</strong>
             </div>
             <div class="bench-stat">
                 <span class="muted">Health Score</span>
-                <strong id="benchHealthDiff" class="mono">â€”</strong>
+                <strong id="benchHealthDiff" class="mono">&mdash;</strong>
             </div>
         </div>
 
         <div class="charts-grid">
             <div class="chart-box">
-                <h4>Execution Latency (ms) â€” Lower is Better</h4>
+                <h4>Execution Latency (ms) &mdash; Lower is Better</h4>
                 <canvas id="latencyChart"></canvas>
             </div>
             <div class="chart-box">
-                <h4>Rows Examined â€” Lower is Better</h4>
+                <h4>Rows Examined &mdash; Lower is Better</h4>
                 <canvas id="rowsChart"></canvas>
             </div>
         </div>
@@ -235,7 +235,7 @@
 </main>
 
 <footer class="footer">
-    <span>QueryPulse â€¢ Spring Boot 3 + MySQL 8 + JSqlParser + Chart.js</span>
+    <span>QueryPulse &bull; Spring Boot 3 + MySQL 8 + JSqlParser + Chart.js</span>
     <span class="muted">Built for Production SQL Profiling &amp; Index Simulation</span>
 </footer>
 </body>
